@@ -1,0 +1,7 @@
+{
+  "udp_signing_key": "REPLACE_WITH_YOUR_PRIVATE_EXPORT_KEY",
+  "devices": [
+    {"name": "Bedroom", "mac_address": "00:00:00:00:00:01"},
+    {"name": "Living Room Lamp", "mac_address": "00:00:00:00:00:02"}
+  ]
+}

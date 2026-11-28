@@ -1,0 +1,43 @@
+{
+  "source_sha256": "2d7961b946c3d905eeae01007a7c88eac0f035809b7a30cb8e44c12d863be2a6",
+  "output_sha256": "4f6d1bb0f477fdefc587a1f6ed6cabc6f4ad6a1f50f64c329c1171dafd865242",
+  "segment_va": 720896,
+  "segment_offset": 655360,
+  "code_bytes": 288,
+  "symbols": {
+    "$a": 208,
+    "done": 184,
+    "copy": 72,
+    "numbers": 116,
+    "$d": 280,
+    "release_coords": 240,
+    "dispatch_bridge": 0,
+    "pan_bridge": 24,
+    "release_bridge": 208
+  },
+  "patches": [
+    {
+      "address": "0x332e4",
+      "target": "0xb0000",
+      "original": "0xe284000c",
+      "replacement": "0xea01f345"
+    },
+    {
+      "address": "0x4a4f4",
+      "target": "0xb0018",
+      "original": "0xe1a0c00d",
+      "replacement": "0xea0196c7"
+    },
+    {
+      "address": "0x2c1c0",
+      "target": "0xb00d0",
+      "original": "0xe3a03000",
+      "replacement": "0xea020fc2"
+    },
+    {
+      "address": "0x2c1d0",
+      "original": "0x0a00004d",
+      "replacement": "0x0a000001"
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+* { -webkit-box-sizing: border-box; box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: #fafaf7; color: #141515; font-family: Arial, Helvetica, sans-serif; }
+button { text-align: center; padding: 0; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.panel { position: absolute; top: 0; bottom: 0; left: 0; right: 0; background: #fafaf7; border: 0; border-radius: 0; overflow: hidden; }
+header { position: absolute; top: 0; left: 0; right: 0; padding: 35px 38px 0; }
+header p { margin: 0 0 24px; font-size: 20px; letter-spacing: .4px; color: #626464; }
+h1 { margin: 0; font-size: 52px; line-height: 1.08; font-weight: 700; letter-spacing: -1.2px; }
+.lights { position: absolute; top: 180px; bottom: 128px; left: 38px; right: 38px; overflow: auto; }
+.light { padding: 27px 0 36px; }
+.light + .light { border-top: 2px solid #d0d1d1; padding-top: 42px; }
+.light-heading { position: relative; height: 35px; margin-bottom: 26px; padding-right: 82px; }
+h2 { margin: 0; font-size: 27px; line-height: 35px; font-weight: 500; white-space: nowrap; }
+.icon { width: 30px; height: 30px; vertical-align: middle; display: inline-block; margin-right: 14px; }
+h2 .icon { width: 34px; height: 34px; }
+.status { position: absolute; right: 0; top: 7px; font-size: 19px; color: #555; }
+.dot { display: inline-block; width: 14px; height: 14px; border: 1.5px solid #555; border-radius: 2px; margin-right: 8px; }
+.is-on .dot { background: #555; }
+.power { display: block; width: 100%; height: 74px; border-radius: 2px; font-size: 24px; }
+.primary { background: #191c1d; color: #fff; border: 2px solid #191c1d; }
+.secondary { background: transparent; color: #686a6a; border: 2px solid #dedfdf; }
+.brightness { position: relative; height: 88px; margin-top: 22px; text-align: center; }
+.step { position: absolute; top: 0; width: 88px; height: 88px; border-radius: 2px; font-size: 36px; line-height: 1; }
+.minus { left: 0; } .plus { right: 0; }
+.level { display: block; font-size: 46px; font-weight: 700; line-height: 88px; }
+footer { position: absolute; bottom: 0; left: 0; right: 0; height: 128px; border-top: 2px solid #d0d1d1; padding: 28px 30px; }
+.group { position: absolute; top: 28px; width: 44%; height: 74px; border-radius: 2px; font-size: 24px; }
+#all-off { left: 4.5%; } #all-on { right: 4.5%; }
+button:focus { outline: none; box-shadow: none; }
+button:active { outline: none; box-shadow: none; }
+@media (min-height: 1150px) { .lights { top: 190px; } .light { padding-bottom: 46px; } .light + .light { padding-top: 48px; } .power { height: 80px; } .brightness { height: 96px; margin-top: 24px; } .step { width: 96px; height: 96px; } .level { line-height: 96px; } footer { height: 146px; } .group { top: 32px; height: 80px; } }
+@media (max-width: 600px) { .panel { left: 0; right: 0; top: 0; bottom: 0; border: 0; border-radius: 0; } header { padding: 26px 22px 0; } header p { font-size: 13px; margin-bottom: 18px; } h1 { font-size: 33px; } .lights { left: 22px; right: 22px; top: 135px; bottom: 100px; } h2 { font-size: 19px; } h2 .icon { width: 25px; height: 25px; margin-right: 9px; } .status { font-size: 14px; } .dot { width: 10px; height: 10px; margin-right: 5px; } .light-heading { padding-right: 60px; margin-bottom: 18px; } .light { padding: 20px 0 26px; } .light + .light { padding-top: 26px; } .power { height: 58px; font-size: 17px; } .brightness { height: 64px; margin-top: 18px; } .step { width: 64px; height: 64px; font-size: 29px; } .level { font-size: 34px; line-height: 64px; } footer { height: 100px; } .group { top: 22px; height: 58px; font-size: 17px; } .group .icon { width: 24px; margin-right: 8px; } }
+
+/* Center the icon and label as a single inline group on older WebKit. */
+.power, .group { white-space: nowrap; }
+button .icon { vertical-align: middle; }
+button .button-label { display: inline-block; vertical-align: middle; line-height: 1; }
+
+button:disabled { cursor: default; opacity: .55; }
+#connection-status { display: none; position: absolute; left: 10%; right: 10%; top: 160px; margin: 0; text-align: center; font-size: 14px; background: #fafaf7; }
+@media (max-width: 600px) { #connection-status { top: 112px; font-size: 12px; } }
+
+/* PW1 fullscreen: Mesquite reports a viewport shorter than the display. */
+html.kindle-fullscreen, html.kindle-fullscreen body { overflow: hidden !important; width: 100%; height: 100%; }
+.kindle-fullscreen .panel { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
+.kindle-fullscreen .lights { overflow: hidden; }
+.kindle-fullscreen ::-webkit-scrollbar { width: 0; height: 0; display: none; }
+.kindle-fullscreen .light { padding-top: 16px; padding-bottom: 16px; }
+.kindle-fullscreen .light + .light { padding-top: 16px; }
+
+/* Include the root scrollbar, which descendant selectors do not match. */
+html.kindle-fullscreen::-webkit-scrollbar, .kindle-fullscreen body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* Explicit footer paint order and plain buttons for legacy Kindle WebKit. */
+.kindle-fullscreen .lights { z-index: 1; }
+.kindle-fullscreen footer { z-index: 5; background: #fafaf7; opacity: 1; }
+.kindle-fullscreen footer .group { z-index: 6; -webkit-appearance: none; appearance: none; box-shadow: none; background-image: none; }
+.kindle-fullscreen footer .secondary { background-color: #fafaf7; }
+.kindle-fullscreen footer .primary { background-color: #191c1d; }
+.kindle-fullscreen footer button:disabled { opacity: 1; color: #888; }
+.kindle-fullscreen footer button .icon, .kindle-fullscreen footer button .button-label { pointer-events: none; }
+
+/* Title and battery share one compact header row. */
+header h1 { margin-top: 0; padding-right: 82px; font-weight: 500; }
+.lights { top: 125px; }
+.battery-indicator { position: absolute; right: 42px; top: 49px; width: 58px; height: 27px; border: 2px solid #626464; border-radius: 2px; text-align: center; }
+.battery-indicator:after { content: ''; position: absolute; top: 6px; right: -6px; width: 4px; height: 11px; background: #626464; border-radius: 0 2px 2px 0; }
+#kindle-battery { display: block; font-weight: 700; color: #626464; font-size: 14px; line-height: 23px; }
+@media (max-width: 600px) { header h1 { margin-top: 0; font-size: 29px; padding-right: 65px; } .lights { top: 96px; } .battery-indicator { right: 26px; top: 30px; width: 49px; height: 24px; } #kindle-battery { font-size: 12px; line-height: 20px; } .battery-indicator:after { top: 5px; height: 10px; } }
+
+/* Squared slider: decorative fill with a native range for touch and keyboard. */
+.brightness .level { display: none; }
+.brightness { height: 48px; }
+.slider-shell { position: relative; height: 48px; width: 100%; margin-top: 4px; border: 1px solid #a9aaaa; border-radius: 2px; overflow: hidden; background: #fafaf7; }
+.slider-ticks { position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; }
+.slider-ticks i { position: absolute; top: 20px; height: 7px; width: 2px; border-radius: 2px; background: #c4c5c5; }
+.slider-fill { position: absolute; left: 0; top: 0; bottom: 0; min-width: 46px; max-width: 100%; background: #191c1d; border-radius: 2px; pointer-events: none; }
+.slider-fill .icon { position: absolute; right: 14px; top: 14px; width: 18px; height: 18px; margin: 0; color: white; }
+.brightness-slider { position: absolute; top: 0; left: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.brightness-slider::-webkit-slider-runnable-track { height: 46px; border: 0; }
+.brightness-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 46px; height: 46px; border: 0; }
+.brightness-slider:focus { outline: none; }
+@media (max-width: 600px) { .brightness { height: 36px; } .slider-shell { height: 36px; margin-top: 2px; } .slider-fill { min-width: 34px; } .slider-fill .icon { width: 16px; height: 16px; right: 9px; top: 9px; } .slider-ticks i { top: 14px; height: 6px; } .brightness-slider::-webkit-slider-runnable-track, .brightness-slider::-webkit-slider-thumb { height: 34px; } .brightness-slider::-webkit-slider-thumb { width: 34px; } }
+
+/* Separate lamp groups with whitespace; footer remains bottom-anchored. */
+.light + .light { border-top: 0; padding-top: 52px; }
+.kindle-fullscreen .light + .light { padding-top: 52px; }
+@media (max-width: 600px) {
+  .light + .light, .kindle-fullscreen .light + .light { padding-top: 40px; }
+}
+
+/* Screen-light popover; solid surface avoids an e-ink dimming overlay. */
+header { z-index: 10; }
+header h1 { padding-right: 148px; }
+#screen-brightness-toggle { position: absolute; right: 116px; top: 36px; width: 48px; height: 48px; background: transparent; color: #353737; border: 1px solid #bfc0c0; border-radius: 50%; }
+#screen-brightness-toggle .icon { width: 24px; height: 24px; margin: 0; }
+#screen-brightness-popover { position: absolute; top: 100px; right: 38px; width: 380px; padding: 24px; background: #fafaf7; border: 2px solid #555; border-radius: 2px; z-index: 20; }
+#screen-brightness-popover[hidden] { display: none; }
+#screen-brightness-popover h2 { font-size: 23px; padding-right: 35px; margin-bottom: 24px; }
+#screen-brightness-close { position: absolute; top: 16px; right: 16px; width: 40px; height: 40px; font-size: 28px; line-height: 36px; border: 0; background: transparent; color: #353737; }
+.screen-scale { position: relative; margin-top: 12px; font-size: 15px; color: #626464; }
+.scale-right { float: right; }
+.slider-shell { touch-action: none; }
+@media(max-width:600px) {
+ header h1 { padding-right: 108px; font-size: 27px; }
+ #screen-brightness-toggle { right: 86px; top: 21px; width: 40px; height: 40px; }
+ #screen-brightness-toggle .icon { width: 21px; height: 21px; }
+ #screen-brightness-popover { top: 77px; right: 22px; width: 300px; padding: 20px; }
+ #screen-brightness-popover h2 { font-size: 20px; }
+}
+
+/* Header controls: battery followed by the circular screen-light button. */
+.battery-indicator { right: 110px; }
+#screen-brightness-toggle { right: 38px; }
+@media (max-width:600px) {
+ .battery-indicator { right: 80px; }
+ #screen-brightness-toggle { right: 22px; }
+}
+
+/* Strong outlines for the Kindle display. */
+.battery-indicator { border-radius: 5px; border-color: #000; }
+.power, .group, .step, #screen-brightness-toggle { border-color: #000; }
+.slider-shell, #screen-brightness-popover { border-color: #000; }
+
+/* Full contrast for enabled controls on light backgrounds. */
+.secondary, #screen-brightness-toggle, #screen-brightness-close { color: #000; }
+
+#screen-brightness-message { font-size: 14px; letter-spacing: 0; margin: 10px 0 0; color: #000; }
+#screen-brightness-message:empty { display: none; }
+
+/* Anchor the action bar to the viewport, independent of content height. */
+.kindle-fullscreen footer { position: absolute; left: 0; right: 0; bottom: 0; }
+/* Absolute centering avoids the legacy button baseline offset. */
+#screen-brightness-toggle { -webkit-appearance: none; line-height: 1; }
+#screen-brightness-toggle .icon { position: absolute; display: block; left: 50%; top: 50%; margin: -12px 0 0 -12px; }
+@media (max-width:600px) {
+ #screen-brightness-toggle .icon { margin: -10.5px 0 0 -10.5px; }
+}
+
+/* A persistent state label and thumb position communicate the light's current state. */
+.power.light-toggle { position: relative; background: transparent; color: #000; border: 0; border-radius: 0; text-align: left; -webkit-appearance: none; }
+.light-toggle .toggle-state { position: absolute; left: 0; top: 50%; margin-top: -14px; font-size: 24px; line-height: 28px; font-weight: 700; }
+.light-toggle .toggle-track { position: absolute; right: 0; top: 50%; margin-top: -24px; width: 96px; height: 48px; border: 2px solid #000; border-radius: 24px; background: #fafaf7; pointer-events: none; }
+.light-toggle .toggle-thumb { position: absolute; left: 4px; top: 4px; width: 36px; height: 36px; border-radius: 50%; background: #000; }
+.light-toggle.toggle-on .toggle-track { background: #000; }
+.light-toggle.toggle-on .toggle-thumb { left: 52px; background: #fafaf7; }
+.light-toggle.toggle-offline .toggle-track { visibility: hidden; }
+.light-toggle:focus { outline: none; box-shadow: none; }
+@media (max-width:600px) {
+ .light-toggle .toggle-state { font-size: 19px; }
+ .light-toggle .toggle-track { width: 80px; height: 40px; margin-top: -20px; }
+ .light-toggle .toggle-thumb { width: 28px; height: 28px; }
+ .light-toggle.toggle-on .toggle-thumb { left: 44px; }
+}
+
+/* Light cards: the switch alone communicates power state. */
+.light, .kindle-fullscreen .light { position: relative; border: 1px solid #a9aaaa; border-radius: 12px; padding: 24px; margin-bottom: 24px; background: #fafaf7; }
+.light + .light, .kindle-fullscreen .light + .light { border-top: 1px solid #a9aaaa; padding-top: 24px; }
+.light-heading { padding-right: 112px; margin-bottom: 28px; }
+.light .status, .light-toggle .toggle-state { display: none; }
+.power.light-toggle { position: absolute; right: 24px; top: 18px; width: 100px; height: 48px; }
+.light .brightness { margin-top: 0; }
+@media (max-width:600px) {
+ .light, .kindle-fullscreen .light { padding: 20px; margin-bottom: 20px; }
+ .light + .light, .kindle-fullscreen .light + .light { padding-top: 20px; }
+ .light-heading { padding-right: 90px; margin-bottom: 22px; }
+ .power.light-toggle { right: 20px; top: 16px; width: 84px; height: 40px; }
+}
+
+/* Joined square cards with more breathing room inside each one. */
+.light, .kindle-fullscreen .light { border-radius: 0; padding: 36px 30px; margin-bottom: 0; }
+.light + .light, .kindle-fullscreen .light + .light { border-top: 0; padding-top: 36px; }
+.light-heading { margin-bottom: 40px; }
+.power.light-toggle { right: 30px; top: 30px; }
+.light-toggle .toggle-track, .light-toggle .toggle-thumb { border-radius: 0; }
+@media (max-width:600px) {
+ .light, .kindle-fullscreen .light { padding: 30px 26px; margin-bottom: 0; }
+ .light + .light, .kindle-fullscreen .light + .light { padding-top: 30px; }
+ .light-heading { margin-bottom: 34px; }
+ .power.light-toggle { right: 26px; top: 26px; }
+}
+
+/* Flush square thumb with a two-line grip. */
+.light-toggle .toggle-thumb { left: 0; top: 0; width: 46px; height: 44px; }
+.light-toggle.toggle-on .toggle-thumb { left: 46px; }
+.light-toggle .toggle-thumb:before, .light-toggle .toggle-thumb:after { content: ''; position: absolute; top: 50%; margin-top: -8px; width: 2px; height: 16px; background: #fafaf7; }
+.light-toggle .toggle-thumb:before { left: 18px; }
+.light-toggle .toggle-thumb:after { right: 18px; }
+.light-toggle.toggle-on .toggle-thumb:before, .light-toggle.toggle-on .toggle-thumb:after { background: #000; }
+@media (max-width:600px) {
+ .light-toggle .toggle-thumb { width: 38px; height: 36px; }
+ .light-toggle.toggle-on .toggle-thumb { left: 38px; }
+ .light-toggle .toggle-thumb:before { left: 14px; }
+ .light-toggle .toggle-thumb:after { right: 14px; }
+}
+
+/* Outline the movable thumb in both power states. */
+.light-toggle .toggle-thumb { border: 4px solid #fafaf7; }
+.light-toggle.toggle-on .toggle-thumb { border-color: #000; }

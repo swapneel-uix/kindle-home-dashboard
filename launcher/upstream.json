@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/PaulFreund/WebLaunch",
+  "commit": "4f6013b5bb7debf0dea7af38fb04c7f93a716dd2",
+  "files": {
+    "bin/index.html": "7e6650e559c905ae57918b886f24364e74e2f40d402d643a4279f0655b1709e4",
+    "bin/config.xml": "273759ae6edad6f47b40a7db38e459c111ebe06c94bf67eda19e883f7b7b9eff",
+    "bin/pillowHelper.js": "845476046417c3e77e6c16a1005e257e46ebba35231cbda6a34f5bf753d92e2c"
+  }
+}

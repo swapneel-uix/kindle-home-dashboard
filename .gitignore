@@ -1,0 +1,16 @@
+# Never publish firmware, private configuration, generated bundles, or captures.
+dist/
+private/
+*.bin
+mesquite-pan-*
+*.o
+*.log
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+._*
+wiz-export.json
+discovery.json
+last-start.json
