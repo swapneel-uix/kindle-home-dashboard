@@ -4,16 +4,18 @@ var lightController = (function () {
     { id: 'bedroom', name: 'Bedroom', icon: 'lamp', on: null, brightness: null, available: false },
     { id: 'living-room', name: 'Living Room Lamp', icon: 'lamp', on: null, brightness: null, available: false }
   ];
+  var waking = false, sleeping = false, savedFrontlight = null;
   var battery = null, frontlight = null, screenBusy = false, screenMessage = '', screenTimer, screenPending = null;
   var token = '', busy = false, commandBusy = false, pending = [], timer, listener = function () {}, message = 'Connecting…';
   function notify() { listener(); }
   function request(body) {
+    if (sleeping) { return; }
     if (busy) { if (body) { pending.push(body); } return; }
     clearTimeout(timer); busy = true; commandBusy = !!body; if (commandBusy) { notify(); }
     var xhr = new XMLHttpRequest(), finished = false;
     function finish() {
       if (finished) { return; } finished = true;
-      busy = false; commandBusy = false;
+      busy = false; commandBusy = false; waking = false;
       try {
         if (xhr.status !== 200) { throw new Error('Connection failed'); }
         var response = JSON.parse(xhr.responseText);
@@ -27,7 +29,7 @@ var lightController = (function () {
         for (var i = 0; i < lights.length; i++) { lights[i].available = false; lights[i].on = null; lights[i].brightness = null; }
         token = '';
       }
-      if (pending.length && token) { request(pending.shift()); return; } pending = []; notify(); timer = setTimeout(function () { request(null); }, 15000);
+      if (pending.length && token) { request(pending.shift()); return; } pending = []; notify(); if (!sleeping) { timer = setTimeout(function () { request(null); }, 15000); }
     }
     xhr.open(body ? 'POST' : 'GET', body ? '/api/action' : '/api/lights', true);
     xhr.timeout = 20000;
@@ -51,7 +53,7 @@ var lightController = (function () {
         if (response.token) { token = response.token; }
         screenMessage = '';
       } catch (e) { frontlight = null; screenMessage = 'Screen brightness unavailable'; }
-      if (screenPending !== null && token) { var nextLevel = screenPending; screenPending = null; requestScreen(nextLevel); return; } screenPending = null; notify(); screenTimer = setTimeout(function () { requestScreen(null); }, 30000);
+      if (screenPending !== null && token) { var nextLevel = screenPending; screenPending = null; requestScreen(nextLevel); return; } screenPending = null; notify(); if (!sleeping) { screenTimer = setTimeout(function () { requestScreen(null); }, 30000); }
     }
     xhr.open(level === null ? 'GET' : 'POST', '/api/device', true); xhr.timeout = 8000;
     xhr.onreadystatechange = function () { if (xhr.readyState === 4) { finishScreen(); } };
@@ -62,6 +64,26 @@ var lightController = (function () {
     xhr.send(level === null ? null : JSON.stringify({action: 'frontlight', level: level}));
   }
   return {
+    refreshDisplay: function () {
+      if (!token || !sleeping) { return; }
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', '/api/device', true); xhr.timeout = 5000;
+      xhr.setRequestHeader('Content-Type', 'application/json');
+      xhr.setRequestHeader('X-Controller-Token', token);
+      xhr.send(JSON.stringify({action: 'refresh'}));
+    },
+    standby: function () {
+      if (busy || screenBusy || pending.length || screenPending !== null) { return false; }
+      sleeping = true; clearTimeout(timer); clearTimeout(screenTimer);
+      savedFrontlight = frontlight;
+      if (frontlight !== null && token) { requestScreen(0); }
+      return true;
+    },
+    wake: function () {
+      sleeping = false; waking = true; request(null); notify();
+      if (savedFrontlight !== null && token) { requestScreen(savedFrontlight); }
+      else { requestScreen(null); }
+    },
     getFrontlight: function () { return frontlight; },
     isScreenBusy: function () { return screenBusy; },
     getScreenMessage: function () { return screenMessage; },
@@ -72,8 +94,8 @@ var lightController = (function () {
     getLights: function () { return lights; },
     isBusy: function () { return busy || pending.length > 0; },
     getMessage: function () { return message; },
-    canBrightness: function () { return !!token; },
-    canCommand: function () { return !!token && !commandBusy; },
+    canBrightness: function () { return !!token && !waking && !sleeping; },
+    canCommand: function () { return !!token && !commandBusy && !waking && !sleeping; },
     start: function (callback) { listener = callback; request(null); requestScreen(null); },
     toggle: function (id) {
       for (var i = 0; i < lights.length; i++) {

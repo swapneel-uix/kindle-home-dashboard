@@ -23,7 +23,7 @@ Power switches show confirmed state through their position and contrast. They do
 
 ## HTTP adapter
 
-`dashboard/live-controller.js` uses XMLHttpRequest for old WebKit. It polls lamp state every 15 seconds and device state every 30 seconds. Lamp requests are serialized; releases during a busy request enter a queue. For the screen light, the most recent pending level wins. Polling does not overwrite a slider while it is being dragged. Failed requests show a reconnect/error message rather than claiming success.
+`dashboard/live-controller.js` uses XMLHttpRequest for old WebKit. While awake it polls lamp state every 15 seconds and device state every 30 seconds. Lamp requests are serialized; releases during a busy request enter a queue. For the screen light, the most recent pending level wins. Polling does not overwrite a slider while it is being dragged. Failed requests show a reconnect/error message rather than claiming success.
 
 ## Backend
 
@@ -49,3 +49,5 @@ POSTs require `X-Controller-Token`, a trusted Host, and a matching Origin when p
 `manage.py` checks for an existing compatible server. If replacement is necessary, it checks the managed PID's command line before stopping it. Logs and PID live in `/var/tmp/home-controller`; this is temporary storage. `launcher/bin/prepare.py` checks both executable hashes and places the native runtime in `/var/tmp/native-home`.
 
 No system Mesquite executable or boot script is replaced. The app registry receives only the separate `com.swapneel.NativeHome` handler and its command/unload policy.
+
+The launcher checks for standby API version 3 and restarts an older controller. The authenticated device refresh action requests a full E Ink refresh after the standby overlay appears.

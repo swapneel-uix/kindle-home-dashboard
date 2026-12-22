@@ -52,16 +52,23 @@ Python backend checks require no bulbs. JavaScript checks require Node.js:
 ```sh
 python3 -m unittest discover -s tests -p 'test_*.py'
 node tests/dashboard.cjs
+node tests/standby.cjs
 python3 scripts/audit.py
 ```
 
 Native emulator tests additionally require your locally built executable and Unicorn; see [the native guide](docs/NATIVE-DRAG.md). CI intentionally does not contain or fetch Amazon firmware.
 
+## Clock and standby
+
+After 60 seconds without input, the dashboard waits for outstanding commands, pauses polling and lowers the frontlight to zero. A black screen shows a 12-hour clock and **TAP TO WAKE**. Tap once anywhere to restore brightness and fetch current light states. The first tap only wakes the dashboard.
+
+This is application standby. The touchscreen stays available and Wi-Fi remains enabled. Battery savings have not been measured.
+
 ## Scope
 
 This release is a two-light dashboard, not a general home-automation platform. The default labels are Bedroom and Living Room Lamp. The configuration helper selects two bulbs from an export and maps them to those labels. This implementation expects signed WiZ local UDP access and does not include an unsigned fallback.
 
-This is an independent project, not affiliated with Amazon, WiZ, or the WebLaunch author. Licensing for original project code has not yet been selected; see [LICENSE.md](LICENSE.md) before publishing a release.
+This is an independent project, not affiliated with Amazon, WiZ, or the WebLaunch author.
 
 ## License
 

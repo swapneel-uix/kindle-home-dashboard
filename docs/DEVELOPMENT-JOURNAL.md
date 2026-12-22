@@ -86,3 +86,9 @@ The public tree omits secrets, full firmware and copied libraries. It fetches pi
 - Original source uses MIT. Resolve upstream redistribution permissions before distributing bundled releases.
 
 The native bridge and integrated light control have hardware evidence. The latest footer fix and public packaging do not yet have equivalent confirmation.
+
+## November 30, 2026 — Single-tap standby
+
+The owner reported roughly a day of battery life. We paused both polling loops during standby and kept touch available. A missed release could keep the dashboard awake, so the timeout clears stale drag state and retries busy requests after a second.
+
+Both clocks initially failed to appear because the server rejected the new scripts. We added them to the allowed paths and versioned the startup check. The first overlay left the footer exposed, so we sized it to the dashboard and requested one full refresh to reduce ghosting. The final styling uses an 18 px bold wake label and 2 px black card borders. Hardware refresh quality still needs confirmation.

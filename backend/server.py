@@ -219,11 +219,11 @@ class Handler(SimpleHTTPRequestHandler):
         if path == '/api/lights':
             try:
                 with self.server.bridge.lock:
-                    return self.json_response({'lights': self.server.bridge.states(), 'token': self.server.token, 'battery': battery_percentage(), 'batteryIndicator': 1, 'brightnessSlider': 1, 'screenBrightness': 1})
+                    return self.json_response({'lights': self.server.bridge.states(), 'token': self.server.token, 'battery': battery_percentage(), 'batteryIndicator': 1, 'brightnessSlider': 1, 'screenBrightness': 1, 'standbyVersion': 3})
             except OSError:
                 return self.json_response({'error': 'Local network unavailable'}, 503)
         # Explicit allowlist prevents serving backend, exports or directory listings.
-        if path not in ('/', '/index.html', '/style.css', '/app.js', '/live-controller.js', '/fonts/DMSans-Regular.ttf', '/fonts/DMSans-Medium.ttf', '/fonts/DMSans-Bold.ttf', '/fonts/OFL.txt', '/fonts/Satoshi-Regular.ttf', '/fonts/Satoshi-Medium.ttf', '/fonts/Satoshi-Bold.ttf', '/fonts/Satoshi-FFL.txt'):
+        if path not in ('/', '/index.html', '/style.css', '/app.js', '/live-controller.js', '/clock.js', '/standby.js', '/fonts/DMSans-Regular.ttf', '/fonts/DMSans-Medium.ttf', '/fonts/DMSans-Bold.ttf', '/fonts/OFL.txt', '/fonts/Satoshi-Regular.ttf', '/fonts/Satoshi-Medium.ttf', '/fonts/Satoshi-Bold.ttf', '/fonts/Satoshi-FFL.txt'):
             return self.send_error(404)
         return super().do_GET()
 
@@ -243,6 +243,13 @@ class Handler(SimpleHTTPRequestHandler):
             if not isinstance(body, dict):
                 raise ValueError('Expected object')
             if urlsplit(self.path).path == '/api/device':
+                if body.get('action') == 'refresh':
+                    try:
+                        subprocess.run(['/usr/bin/eips', '-f', ''], check=True, timeout=3,
+                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    except (OSError, subprocess.SubprocessError):
+                        return self.json_response({'error': 'Display refresh failed'}, 503)
+                    return self.json_response({'refreshed': True})
                 if body.get('action') != 'frontlight':
                     raise ValueError('Invalid device action')
                 with self.server.screen.lock:

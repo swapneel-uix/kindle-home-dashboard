@@ -22,3 +22,9 @@
 Generated artifacts stay private: `private/mesquite-original.bin`, `native/bridge.o`, `native/mesquite-pan-n1`, and `dist/`. The install tree contains a patched firmware copy and generated third-party launcher files, and may contain credentials. Discovery caches, logs, startup snapshots, virtual environments and bytecode are also excluded.
 
 The original workspace had UI trials, USB backups, private WiZ exports, collected libraries, disassemblies and photos. Uploading it wholesale would expose private/proprietary inputs and confuse beginners with rejected instructions. The journal preserves the progression; assembly, patch addresses and tests preserve the relevant implementation. Failed UIs, raw logs and repeated copies are not needed to build this version. No personal photos are included.
+
+## Clock and standby
+
+- `dashboard/clock.js` updates the home clock on minute boundaries.
+- `dashboard/standby.js` manages inactivity, the full-screen clock, refresh and wake gestures.
+- `tests/standby.cjs` simulates sleep and wake with a mock controller connection.
