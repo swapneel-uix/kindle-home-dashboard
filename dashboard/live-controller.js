@@ -1,9 +1,6 @@
 /* Same-origin HTTP adapter. The WiZ signing key stays in the Python backend. */
 var lightController = (function () {
-  var lights = [
-    { id: 'bedroom', name: 'Bedroom', icon: 'lamp', on: null, brightness: null, available: false },
-    { id: 'living-room', name: 'Living Room Lamp', icon: 'lamp', on: null, brightness: null, available: false }
-  ];
+  var lights = [];
   var waking = false, sleeping = false, savedFrontlight = null;
   var battery = null, frontlight = null, screenBusy = false, screenMessage = '', screenTimer, screenPending = null;
   var token = '', busy = false, commandBusy = false, pending = [], timer, listener = function () {}, message = 'Connecting…';

@@ -1,6 +1,6 @@
 # Kindle Home Dashboard
 
-Turn a Kindle Paperwhite 1 into a local, touch-operated dashboard for two WiZ lights. The Kindle runs the web server itself: a computer is needed for setup, not everyday use.
+Turn an old Kindle Paperwhite into a bedside or wall-mounted remote for your WiZ lights. Pick one lamp, a few rooms, or every compatible light in your home. Once set up, the Kindle talks to your lights over your home Wi-Fi. Your computer can stay off.
 
 | Dashboard | Standby |
 |:---:|:---:|
@@ -8,37 +8,47 @@ Turn a Kindle Paperwhite 1 into a local, touch-operated dashboard for two WiZ li
 
 *Browser preview with simulated lights at the Paperwhite’s 758 × 1024 resolution.*
 
-The interface has two joined, square light cards; square power switches with grip marks; drag-to-adjust brightness bars; a Kindle screen-light popup; battery level; and All Off / All On controls. Lamp commands are sent when you lift your finger, not on every movement.
+## Try your own layout in five minutes
 
-**Start with the simulated preview. Kindle installation is experimental and narrowly supported.** The native patch was tested on a **Paperwhite 1 (2012), firmware 5.6.1.1**, with one exact Mesquite checksum. It is not a universal Kindle app or a jailbreak installer.
+You can try this on a computer without a Kindle, bulbs, or a WiZ account.
 
-## Try it on your computer
-
-Install Python 3.9 or newer from [python.org](https://www.python.org/downloads/), download this repository, and open a terminal inside its folder:
+1. Install [Python 3.9 or newer](https://www.python.org/downloads/).
+2. [Download the project ZIP](https://github.com/swapneel-uix/kindle-home-dashboard/archive/refs/heads/main.zip) and unzip it.
+3. Open Terminal on macOS or PowerShell on Windows. Type `cd `, drag the unzipped folder into the window, and press Enter. You should now be in the folder containing `README.md` and `scripts`.
+4. Run this example. Replace the names with your own, keeping quotes around names with spaces. On Windows, use `py` in place of `python3`.
 
 ```sh
-python3 scripts/preview.py
+python3 scripts/preview.py --lights "Desk" "Kitchen" "Reading lamp" "Porch"
 ```
 
-Open [the local preview](http://localhost:8082/?kindleFullScreen=1). The two lights, battery and screen light are simulated. It does not read credentials or contact bulbs. Stop the preview with **Control-C** in the terminal. If 8082 is already in use, stop the older preview first.
+5. Open [the preview](http://localhost:8082/?kindleFullScreen=1). Toggle Desk, drag its brightness bar, and release. Use the arrows beside the clock to see Reading lamp and Porch. **All Off and All On affect every selected light across all pages.**
+6. Press **Ctrl+C** in the terminal to stop. Try again with just `--lights "Desk"` for a single lamp, or omit the option to reproduce the screenshot.
 
-On Windows, use `py` instead of `python3`. The real Kindle build instructions below were developed on macOS; Windows installation is not validated.
+The preview uses simulated devices. Nothing you do here changes your real lights.
 
-## Install on a Kindle
+## Can I use my Kindle?
 
-Read [the step-by-step installation guide](docs/INSTALL.md). You will need an already jailbroken supported Kindle, KUAL, a compatible Kindle Python 3.9 runtime, your own WiZ local-integration export, and a matching firmware executable copied from your own device. No Amazon executable, signing key, jailbreak package, or Python runtime is included here.
+The hardware build is experimental. Check these before copying anything.
 
-The build checks both the original and patched executable hashes. **Do not bypass a mismatch.** Other firmware needs a separate reverse-engineering and validation effort.
+- **Kindle** — The tested model is a 2012 Paperwhite 1 running firmware 5.6.1.1. The build checks an exact firmware file fingerprint. Stop if it differs.
+- **Software** — The Kindle needs an existing jailbreak, KUAL (the app launcher), and Kindle Python 3.9. The build was developed on macOS.
+- **Lights** — Use WiZ lights that support signed local control. You’ll need a private WiZ local integration export and a network where the Kindle can reach your bulbs.
 
-## What works, and what remains uncertain
+## Set up your lights
 
-- Native coordinate callbacks reached JavaScript on the real Kindle.
-- Dragging felt responsive to the owner; measured median update spacing was about 60–63 ms with a 50 ms requested interval.
-- The release patch delivered seven completed gestures with seven local commits in the N4 test.
-- The integrated dashboard was confirmed working by the owner on November 20, 2026.
-- The revised card/toggle UI was approved in the computer preview and installed November 27.
-- **The newest footer redraw mitigation and 4 px thumb border were installed, but no subsequent on-device confirmation is recorded.** Do not describe the footer issue as resolved.
-- The redistributable package uses system fonts instead of bundled Satoshi, a generic “Home” title, a loopback server default, and a generated launcher. These packaging changes need a clean-install hardware test.
+Follow the [step-by-step installation guide](docs/INSTALL.md) in order. It covers backing up the Kindle, copying its own firmware file, building the dashboard on your computer, and launching it through KUAL.
+
+In [step 7](docs/INSTALL.md#7-configure-your-lights-privately), the setup tool lists your real WiZ device names. For example, if it lists Desk (1), Kitchen (2), Reading lamp (3) and Porch (4), enter one of the following.
+
+| Enter | What appears |
+| --- | --- |
+| `3` | Reading lamp only |
+| `2,1,4` | Kitchen and Desk on the first page, Porch on the next |
+| `all` | Every listed device in export order. Use this only if all are compatible lights. |
+
+The dashboard uses the names and order you choose. No source edits are needed. Keep the WiZ export and generated `dist/` folder private.
+
+**Testing status** — The original two-light setup was tested on a physical Kindle. Flexible selection and paging have been tested in simulation. A fresh installation of the public build and paging on real hardware still need verification. See [validation notes](docs/VALIDATION.md) for details.
 
 ## Read more
 
@@ -69,10 +79,6 @@ Native emulator tests additionally require your locally built executable and Uni
 After 60 seconds without input, the dashboard waits for outstanding commands, pauses polling and lowers the frontlight to zero. A black screen shows a 12-hour clock and **TAP TO WAKE**. Tap once anywhere to restore brightness and fetch current light states. The first tap only wakes the dashboard.
 
 This is application standby. The touchscreen stays available and Wi-Fi remains enabled. Battery savings have not been measured.
-
-## Scope
-
-This release is a two-light dashboard, not a general home-automation platform. The default labels are Bedroom and Living Room Lamp. The configuration helper selects two bulbs from an export and maps them to those labels. This implementation expects signed WiZ local UDP access and does not include an unsigned fallback.
 
 This is an independent project, not affiliated with Amazon, WiZ, or the WebLaunch author.
 

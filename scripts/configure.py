@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Select two bulbs from a private WiZ export without printing its key or MACs."""
+"""Select bulbs from a private WiZ export without printing its key or MACs."""
 import argparse,json,os
 from pathlib import Path
 p=argparse.ArgumentParser();p.add_argument('export',type=Path);args=p.parse_args()
@@ -8,18 +8,27 @@ try: decoded=bytes.fromhex(key)
 except ValueError:raise SystemExit('The export signing key must be hexadecimal.')
 if not decoded:raise SystemExit('The export does not contain udp_signing_key.')
 devices=data.get('devices',[])
-if len(devices)<2:raise SystemExit('This version requires two lights in the export.')
-for i,d in enumerate(devices,1): print(str(i)+'. '+str(d.get('name','Unnamed')))
+if not devices:
+    raise SystemExit('No devices found in this export.')
+for i, device in enumerate(devices, 1):
+    print(i, device.get('name') or 'Unnamed')
+answer = input('Light numbers in display order (e.g. 3,1 or all): ').strip()
+selected = []
+seen = set()
 try:
- bedroom=int(input('Number for Bedroom: '))-1
- living=int(input('Number for Living Room Lamp: '))-1
- if bedroom==living or min(bedroom,living)<0 or max(bedroom,living)>=len(devices):raise ValueError()
- selected=[]
- for i,name in [(bedroom,'Bedroom'),(living,'Living Room Lamp')]:
-  mac=devices[i]['mac_address']; normalized=mac.replace(':','').replace('-','')
-  if len(normalized)!=12:raise ValueError()
-  int(normalized,16);selected.append({'name':name,'mac_address':mac})
-except (ValueError,KeyError):raise SystemExit('Choose two different valid lights with MAC addresses.')
+    numbers = range(1, len(devices)+1) if answer.lower() == 'all' else map(int, answer.split(','))
+    for number in numbers:
+        if not 1 <= number <= len(devices):
+            raise ValueError()
+        device = devices[number-1]
+        mac = device['mac_address'].lower().replace(':','').replace('-','')
+        if len(mac) != 12 or any(c not in '0123456789abcdef' for c in mac) or mac in seen:
+            raise ValueError()
+        seen.add(mac)
+        name = (device.get('name') or '').strip() or 'Light ' + str(number)
+        selected.append({'name':name, 'mac_address':mac})
+except (ValueError, KeyError, AttributeError):
+    raise SystemExit('Choose distinct listed lights with valid MAC addresses.')
 out=Path(__file__).resolve().parents[1]/'dist/home-controller/private'
 out.mkdir(parents=True,exist_ok=True);os.chmod(out,0o700)
 target=out/'wiz-export.json'

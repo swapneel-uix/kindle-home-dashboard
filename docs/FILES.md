@@ -11,7 +11,7 @@
 | `native/test*.py` | Unicorn instruction-level regression tests |
 | `collector/` | KUAL helper to copy your own Mesquite executable |
 | `scripts/preview.py` | Simulated HTTP server, no light networking |
-| `scripts/configure.py` | Select two lights from a private WiZ export |
+| `scripts/configure.py` | Select and order lights from a private WiZ export |
 | `scripts/package.py` | Fetch pinned launcher inputs; build private USB tree |
 | `scripts/audit.py` | Check candidate Git files for private/generated artifacts |
 | `tests/` | Backend/device and dashboard regression checks |

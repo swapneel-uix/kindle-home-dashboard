@@ -1,8 +1,14 @@
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from functools import partial
 from pathlib import Path
-import json
+import json, argparse
 lights=[dict(id='bedroom',name='Bedroom',icon='lamp',available=True,on=True,brightness=70),dict(id='living-room',name='Living Room Lamp',icon='lamp',available=True,on=False,brightness=40)]
+parser = argparse.ArgumentParser()
+parser.add_argument('--lights', nargs='+', metavar='NAME')
+names = parser.parse_args().lights
+if names:
+    lights = [dict(lights[i % 2], id='light-%d' % (i+1), name=name)
+              for i, name in enumerate(names)]
 level=12
 class Handler(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass

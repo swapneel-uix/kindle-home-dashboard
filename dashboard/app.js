@@ -90,7 +90,14 @@
   touchSlider(screenSlider, paintScreenSlider, function () { screenDragging = true; }, commitScreen,
     function () { screenDragging = false; update(); });
   window.addEventListener('resize', paintScreenSlider, false);
-  var container = document.getElementById('lights'), views = {}, lights = lightController.getLights(), i;
+  var container = document.getElementById('lights'), views = {}, page = 0, layout = '';
+  function turn(delta) {
+    window.nativePanCancel();
+    page += delta;
+    update();
+  }
+  document.getElementById('prev').onclick = function () { turn(-1); };
+  document.getElementById('next').onclick = function () { turn(1); };
   function setDisabled(node, value) { if (node.disabled !== value) { node.disabled = value; } }
   function update() {
     var frontlight = lightController.getFrontlight();
@@ -103,6 +110,22 @@
     var battery = lightController.getBattery();
     text(document.getElementById('kindle-battery'), battery === null ? '—%' : battery + '%');
     var state = lightController.getLights(), j, light, view;
+    var count = Math.ceil(state.length / 2);
+    page = Math.max(0, Math.min(page, count - 1));
+    var visible = state.slice(page * 2, page * 2 + 2);
+    var key = JSON.stringify([page, count, visible.map(function (item) { return [item.id, item.name]; })]);
+    if (layout !== key) {
+      layout = key;
+      container.innerHTML = '';
+      views = {};
+      nativeTargets = nativeTargets.filter(function (target) { return target.input === screenSlider; });
+      visible.forEach(build);
+      document.getElementById('pages').style.display = count > 1 ? 'block' : 'none';
+      text(document.getElementById('page-number'), (page + 1) + ' / ' + count);
+      setDisabled(document.getElementById('prev'), page === 0);
+      setDisabled(document.getElementById('next'), page + 1 >= count);
+    }
+    state = visible;
     for (j = 0; j < state.length; j++) {
       light = state[j]; view = views[light.id];
       var sectionClass = 'light' + (light.on ? ' is-on' : '');
@@ -179,7 +202,7 @@
     buttons[0].onclick = function () { lightController.toggle(light.id); update(); };
 
   }
-  for (i = 0; i < lights.length; i++) { build(lights[i]); }
+
   document.getElementById('all-off').innerHTML = icon('moon') + '<span class="button-label">ALL OFF</span>';
   document.getElementById('all-on').innerHTML = icon('sun') + '<span class="button-label">ALL ON</span>';
   document.getElementById('all-off').onclick = function () { lightController.setAll(false); update(); };

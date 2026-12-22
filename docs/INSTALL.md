@@ -18,7 +18,7 @@ The tested setup was:
 | Native display | 758 × 1024 |
 | Launcher | KUAL with an `extensions` folder |
 | Python | Kindle Python 3.9.8 at `/mnt/us/python3/bin/python3.9` |
-| Network | Kindle and the two WiZ lights on the same reachable home LAN |
+| Network | Kindle and your WiZ lights on the same reachable home LAN |
 | Build computer | macOS with Python 3 and Clang ARM target support |
 
 This guide starts **after** jailbreak, KUAL and a compatible Kindle Python package are installed. Their installation differs by device and firmware; this repository does not provide a universal procedure or those packages. Consult the relevant maintainers' instructions, including [MobileRead's Kindle developer forum](https://www.mobileread.com/forums/forumdisplay.php?f=150), rather than installing a package intended for another model. The original setup used K5 jailbreak and Hotfix 2.5; that is historical context, not a recommendation for other devices.
@@ -86,9 +86,11 @@ Save the export outside the repository, then run:
 python3 scripts/configure.py /path/to/your/private-export.json
 ```
 
-Choose two different lights from the displayed names. The helper stores only the required fields, maps the selected lights to Bedroom and Living Room Lamp, and writes `dist/home-controller/private/wiz-export.json`. It does not print the key. The example JSON in `examples/` is a schema illustration, not a working configuration.
+Enter a single number, a comma-separated list such as `3,1,4`, or `all`. Choose only compatible lights. The order you enter sets the card order. Use short, distinct names in WiZ so they are easy to read. Each page shows up to two cards. Use the arrows to change pages. Group controls apply to the entire selection.
 
-For different displayed names, update the backend labels in `Bridge.__init__` and the initial labels in `dashboard/live-controller.js` consistently. Keep the IDs `bedroom` and `living-room` unless you also update `manage.py` and tests. The matching terms in the backend must still match the names in your private export. More than two cards needs layout and backend work.
+The helper writes the selected names, hardware addresses and signing key to `dist/home-controller/private/wiz-export.json`. It never prints the key. The example JSON in `examples/` is a format illustration only.
+
+To change the selection later, back up the generated file privately and move it out of the output folder. Run the helper again using your original export, copy the new file to `home-controller/private/wiz-export.json` on the Kindle, safely eject, restart the Kindle and launch the dashboard again. When upgrading from the earlier fixed layout, run the helper first so only your chosen bulbs are in the configuration.
 
 ## 8. Copy to the Kindle
 
@@ -104,7 +106,7 @@ Open **KUAL → Home Dashboard → Open home dashboard**. Wait for Wi-Fi and the
 
 ## 9. Verify on real hardware
 
-1. Check both switches reflect actual light states.
+1. Check all switches reflect actual light states.
 2. Toggle each light; verify the real bulb changes and the UI agrees.
 3. Drag a brightness bar, pause without lifting, then lift. The visual preview should follow movement; the light command should be sent on release.
 4. Try two quick successive drags, then All Off / All On.

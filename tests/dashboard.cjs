@@ -43,3 +43,17 @@ count=posts().length;pan(100,420,500,420,1);pan(500,420,700,420,3);assert.equal(
 // Existing click/mouse release path still works.
 ids['screen-brightness-close'].onclick();let slider=sections[0].inputs[0];slider.onmousedown();slider.value='60';slider.onchange();assert.equal(posts().length,count);for(let f of document.listeners.mouseup)f();assert.equal(posts().length,count+1);assert.equal(posts().at(-1).body.level,60);
 console.log('PASS: full dashboard + HTTP adapter: preview, release, duplicate end, queued lamp/screen releases, capture, bounds, state 0, invalid data, cancellation, popup precedence and mouse taps.');
+
+lights.push({...lights[0],id:'porch',name:'Porch'});
+posts().at(-1).done(state());
+assert.equal(ids.pages.style.display,'block');
+ids.next.onclick();
+assert.equal(ids.next.disabled,true);
+assert.equal(sections.at(-1).spans[0].textContent,'Porch');
+sections.at(-1).buttons[0].onclick();
+assert.equal(posts().at(-1).body.id,'porch');
+posts().at(-1).done(state());
+ids.prev.onclick();
+assert.equal(ids.prev.disabled,true);
+assert.equal(sections.at(-2).spans[0].textContent,'Bedroom');
+console.log('PASS: switching pages and controlling the third light');

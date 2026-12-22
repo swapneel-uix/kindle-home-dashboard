@@ -9,9 +9,9 @@ URL = 'http://127.0.0.1:8081/api/lights'
 def probe():
     with urlopen(URL, timeout=12) as r:
         data = json.load(r)
-    if sorted(d.get('id') for d in data.get('lights', [])) != ['bedroom', 'living-room'] or not data.get('token'):
+    if not data.get('lights') or not data.get('token'):
         raise RuntimeError('Unexpected service on port 8081')
-    if data.get("screenBrightness") != 1 or data.get("standbyVersion") != 3:
+    if data.get("screenBrightness") != 1 or data.get("standbyVersion") != 4:
         raise RuntimeError("Screen brightness update requires server restart")
     return data
 

@@ -74,12 +74,16 @@ class Bridge:
         self.cache = Path(cache)
         self.addresses = json.loads(self.cache.read_text()) if self.cache.exists() else {}
         self.devices = []
-        # Keep the approved dashboard order and labels; identify by exported name.
-        for ident, label, term in [('bedroom', 'Bedroom', 'bedroom'), ('living-room', 'Living Room Lamp', 'living')]:
-            matches = [d for d in data['devices'] if term in d['name'].lower()]
-            if len(matches) != 1:
-                raise ValueError('Expected exactly one ' + term + ' light in the export')
-            self.devices.append(dict(id=ident, name=label, icon='lamp', mac=normalize(matches[0]['mac_address'])))
+        seen = set()
+        for index, device in enumerate(data['devices'], 1):
+            mac = normalize(device['mac_address'])
+            if mac in seen:
+                raise ValueError('Duplicate light in configuration')
+            seen.add(mac)
+            self.devices.append(dict(id='light-%d' % index, name=device['name'],
+                                     icon='lamp', mac=mac))
+        if not self.devices:
+            raise ValueError('Select at least one light')
         self.lock = threading.Lock()
         self.last_discovery = 0
 
@@ -144,11 +148,11 @@ class Bridge:
         return result
 
     def states(self):
-        with ThreadPoolExecutor(max_workers=2) as pool:
+        with ThreadPoolExecutor(max_workers=6) as pool:
             states = list(pool.map(self.read, self.devices))
         if any(not d['available'] for d in states) and time.monotonic() - self.last_discovery > 60:
             self.discover()
-            with ThreadPoolExecutor(max_workers=2) as pool:
+            with ThreadPoolExecutor(max_workers=6) as pool:
                 states = list(pool.map(self.read, self.devices))
         return states
 
@@ -180,7 +184,7 @@ class Bridge:
                 self.rpc(d, 'setPilot', params)
             except OSError:
                 return d['name'] + ': command failed'
-        with ThreadPoolExecutor(max_workers=2) as pool:
+        with ThreadPoolExecutor(max_workers=6) as pool:
             errors = [e for e in pool.map(command, targets) if e]
         time.sleep(.25)
         states = self.states()
@@ -219,7 +223,7 @@ class Handler(SimpleHTTPRequestHandler):
         if path == '/api/lights':
             try:
                 with self.server.bridge.lock:
-                    return self.json_response({'lights': self.server.bridge.states(), 'token': self.server.token, 'battery': battery_percentage(), 'batteryIndicator': 1, 'brightnessSlider': 1, 'screenBrightness': 1, 'standbyVersion': 3})
+                    return self.json_response({'lights': self.server.bridge.states(), 'token': self.server.token, 'battery': battery_percentage(), 'batteryIndicator': 1, 'brightnessSlider': 1, 'screenBrightness': 1, 'standbyVersion': 4})
             except OSError:
                 return self.json_response({'error': 'Local network unavailable'}, 503)
         # Explicit allowlist prevents serving backend, exports or directory listings.
