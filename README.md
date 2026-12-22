@@ -2,6 +2,12 @@
 
 Turn a Kindle Paperwhite 1 into a local, touch-operated dashboard for two WiZ lights. The Kindle runs the web server itself: a computer is needed for setup, not everyday use.
 
+| Dashboard | Standby |
+|:---:|:---:|
+| ![Dashboard with bedroom and living room light switches, brightness sliders and group controls](docs/images/dashboard.png) | ![Black standby screen with a white clock and Tap to Wake prompt](docs/images/standby.png) |
+
+*Browser preview with simulated lights at the Paperwhite’s 758 × 1024 resolution.*
+
 The interface has two joined, square light cards; square power switches with grip marks; drag-to-adjust brightness bars; a Kindle screen-light popup; battery level; and All Off / All On controls. Lamp commands are sent when you lift your finger, not on every movement.
 
 **Start with the simulated preview. Kindle installation is experimental and narrowly supported.** The native patch was tested on a **Paperwhite 1 (2012), firmware 5.6.1.1**, with one exact Mesquite checksum. It is not a universal Kindle app or a jailbreak installer.
